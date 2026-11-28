@@ -59,3 +59,35 @@ jobs:
 
       - name: PHP Unit
         run: composer test
+
+  Integrity-Check:
+    runs-on: ubuntu-latest
+
+    needs: validate-composer
+
+    env:
+      INTEGRITY_CHECKER_VERSION: '1.3.1'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      # The integrity checker only needs composer.lock to map namespaces to packages
+      - name: Resolve dependencies
+        run: composer update --no-install --no-progress --no-interaction --ignore-platform-reqs
+
+      - name: Install integrity checker
+        run: composer create-project run_as_root/integrity-checker /tmp/integrity-checker "$INTEGRITY_CHECKER_VERSION" --no-dev --no-progress --no-interaction
+
+      # The checker analyses every composer.json below the given folder, so it gets a copy of the module only
+      - name: Check dependencies in composer.json and etc/module.xml
+        run: |
+          mkdir -p /tmp/integrity-root/module
+          cp composer.lock /tmp/integrity-root/
+          cp -r composer.json src /tmp/integrity-root/module/
+          /tmp/integrity-checker/bin/dependencies /tmp/integrity-root module
