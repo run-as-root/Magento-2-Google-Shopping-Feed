@@ -28,8 +28,8 @@ class SimpleProductsCollectionProvider
         $collection = $this->productCollectionFactory->create();
 
         $collection->addAttributeToSelect('*')
-            ->addAttributeToFilter('type_id', ['eq' => 'simple'])
-            ->addAttributeToFilter('status', ['eq' => self::STATUS_ENABLED])
+            ->addAttributeToFilter('type_id', [ 'eq' => 'simple' ])
+            ->addAttributeToFilter('status', [ 'eq' => self::STATUS_ENABLED ])
             ->addCategoriesFilter([ 'in' => $categories ])
             ->addStoreFilter($storeId)
             ->setPageSize(self::BATCH_SIZE)
