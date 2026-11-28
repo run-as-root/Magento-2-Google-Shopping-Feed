@@ -15,7 +15,12 @@
         "magento/module-review": "*",
         "magento/module-eav": "*",
         "magento/module-directory": "*",
-        "magento/module-grouped-product": "^100.4"
+        "magento/module-grouped-product": "^100.4",
+        "magento/module-backend": "*",
+        "magento/module-bundle": "*",
+        "magento/module-config": "*",
+        "magento/module-cron": "*",
+        "magento/module-ui": "*"
     },
     "suggest": {
         "magento/module-inventory-sales": "For Multi Source Inventory (MSI) support. If not installed, the module will fallback to legacy catalog inventory.",
