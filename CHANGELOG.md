@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-11-30
+
 ### Fixed
 - `composer.json` and `etc/module.xml` now declare all Magento modules the module uses: `magento/module-backend`, `magento/module-bundle`, `magento/module-config`, `magento/module-cron` and `magento/module-ui` are required, and `Magento_Backend`, `Magento_Bundle`, `Magento_CatalogInventory`, `Magento_Config`, `Magento_Cron`, `Magento_GroupedProduct` and `Magento_Ui` are added to the module sequence (#9)
 
