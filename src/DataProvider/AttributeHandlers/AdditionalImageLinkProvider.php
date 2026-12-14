@@ -49,14 +49,13 @@ class AdditionalImageLinkProvider implements AttributeHandlerInterface
         $imageLinks = [];
 
         foreach ($mediaGallery as $mediaGalleryEntry) {
-            if (
-                $mediaGalleryEntry->getFile() === $mainImage ||
-                !$mediaGalleryEntry->getFile()
-            ) {
+            $file = $mediaGalleryEntry->getFile();
+
+            if (!$file || $file === $mainImage || $mediaGalleryEntry->isDisabled()) {
                 continue;
             }
 
-            $imageLinks[] = $this->productImageUrlProvider->get($mediaGalleryEntry->getFile());
+            $imageLinks[] = $this->productImageUrlProvider->get($file);
         }
 
         return $imageLinks;
