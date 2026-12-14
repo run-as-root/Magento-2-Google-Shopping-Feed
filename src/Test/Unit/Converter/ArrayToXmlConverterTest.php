@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace RunAsRoot\GoogleShoppingFeed\Test\Unit\Converter;
 
 use Magento\Framework\Stdlib\DateTime\DateTime;
+use Magento\Store\Model\Store;
+use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\TestCase;
 use RunAsRoot\GoogleShoppingFeed\Converter\ArrayToXmlConverter;
 
@@ -21,7 +23,13 @@ final class ArrayToXmlConverterTest extends TestCase
             ->with('Y-m-d H:i')
             ->willReturn('2022-04-13 18:23');
 
-        $this->sut = new ArrayToXmlConverter($dateTimeMock);
+        $store = $this->createMock(Store::class);
+        $store->method('getName')->willReturn('Gifts & Gear');
+        $store->method('getBaseUrl')->willReturn('https://app.default.test/de/');
+        $storeManager = $this->createMock(StoreManagerInterface::class);
+        $storeManager->method('getStore')->willReturn($store);
+
+        $this->sut = new ArrayToXmlConverter($dateTimeMock, $storeManager);
     }
 
     public function testConvert(): void
@@ -52,6 +60,36 @@ final class ArrayToXmlConverterTest extends TestCase
 
         $this->assertXmlStringEqualsXmlString($this->getExpectedResult(), $result);
         $this->assertStringNotContainsString('sale_price', $result);
+    }
+
+    public function testEmptyFeedStillIdentifiesTheStore(): void
+    {
+        $feed = simplexml_load_string($this->sut->convert([]));
+        $this->assertNotFalse($feed);
+        $this->assertSame('Gifts & Gear', (string) $feed->channel->title);
+        $this->assertSame('https://app.default.test/de/', (string) $feed->channel->link);
+        $this->assertSame('Product feed for Gifts & Gear', (string) $feed->channel->description);
+        $this->assertCount(0, $feed->channel->item);
+    }
+
+    public function testLiteralCdataEndMarkersSurviveInScalarAndNestedFields(): void
+    {
+        $rows = $this->getProductRow();
+        $value = "Trail kit ]]> with <tags> & accents ä\n\nA second ]]> marker";
+        $rows[0]['description'] = $value;
+        $rows[0]['manufacturer'] = $value;
+        $rows[0]['product_detail'][0]['attribute_value'] = $value;
+        $rows[0]['shipping'][0]['region'] = $value;
+        $rows[0]['additional_image_link'][0] = $value;
+
+        $feed = simplexml_load_string($this->sut->convert($rows));
+        $this->assertNotFalse($feed);
+        $item = $feed->channel->item->children('http://base.google.com/ns/1.0');
+        $this->assertSame($value, (string) $item->description);
+        $this->assertSame($value, (string) $item->brand);
+        $this->assertSame($value, (string) $item->product_detail[0]->attribute_value);
+        $this->assertSame($value, (string) $item->shipping[0]->region);
+        $this->assertSame($value, (string) $item->additional_image_link[0]);
     }
 
     private function getProductRow(): array
@@ -122,6 +160,9 @@ final class ArrayToXmlConverterTest extends TestCase
 <?xml version="1.0"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
 	<channel>
+        <title>Gifts &amp; Gear</title>
+        <link>https://app.default.test/de/</link>
+        <description>Product feed for Gifts &amp; Gear</description>
         <created_at>2022-04-13 18:23</created_at>
         <item>
 			<g:id><![CDATA[FAN-53KBBW01V0011-155/220]]></g:id>
