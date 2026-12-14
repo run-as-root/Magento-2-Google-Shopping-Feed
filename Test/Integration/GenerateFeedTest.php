@@ -12,7 +12,7 @@ use Magento\Framework\Filesystem;
 use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\AppIsolation;
 use Magento\TestFramework\Fixture\Config;
-use Magento\TestFramework\Fixture\DataFixture;
+use Magento\TestFramework\Fixture\DataFixtureBeforeTransaction;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
@@ -20,17 +20,18 @@ use RunAsRoot\GoogleShoppingFeed\Service\GenerateFeedService;
 
 final class GenerateFeedTest extends TestCase
 {
+    // Magento 2.4.7 and 2.4.8 treat suppressed file cache misses as errors during transaction setup.
     #[AppIsolation(true)]
     #[Config('run_as_root_product_feed/general/enabled', '1', 'store', 'default')]
-    #[DataFixture(Category::class, as: 'category')]
-    #[DataFixture(Product::class, [
+    #[DataFixtureBeforeTransaction(Category::class, as: 'category')]
+    #[DataFixtureBeforeTransaction(Product::class, [
         'sku' => 'feed-daypack',
         'name' => 'Daypack & Trail Kit',
         'category_ids' => ['$category.id$'],
         'price' => 64,
         'special_price' => 42,
     ])]
-    #[DataFixture(Product::class, ['sku' => 'outside-feed'])]
+    #[DataFixtureBeforeTransaction(Product::class, ['sku' => 'outside-feed'])]
     public function testExportWritesOnlySelectedProductsWithRegularAndSalePrices(): void
     {
         $objects = Bootstrap::getObjectManager();
