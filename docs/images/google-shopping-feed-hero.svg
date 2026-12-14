@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420"
+     fill="none" stroke="#100F0F" stroke-width="4" stroke-linejoin="round" role="img" aria-labelledby="title description">
+  <title id="title">Google Shopping Feed by run_as_root</title>
+  <desc id="description">An XML file sends a trainer and a daypack to a product listing beside a yellow shopping bag. A coral price tag swings from the handle.</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .signal { animation: send 4s linear infinite; }
+      .tag { animation: swing 6s ease-in-out infinite; }
+      .glint { animation: shine 4s ease-in-out infinite; }
+    }
+    @keyframes send { from { stroke-dashoffset: -118; } to { stroke-dashoffset: -518; } }
+    @keyframes swing { 0%, 100% { transform: rotate(0); } 36% { transform: rotate(6deg); } 74% { transform: rotate(-3deg); } }
+    @keyframes shine { 0%, 28%, 72%, 100% { opacity: 1; } 50% { opacity: .18; } }
+  </style>
+
+  <defs>
+    <path id="spark" fill="#FFFEFC" stroke="none" d="M0-23Q2-2 20 0Q2 2 0 23Q-2 2-20 0Q-2-2 0-23Z"/>
+    <path id="wire" d="M422 339H537Q555 339 555 357V361Q555 379 573 379H634Q652 379 652 361V342Q652 324 670 324H758"/>
+    <path id="handle" d="M0 0V-37A58 58 0 0 1 116-37V0"/>
+    <path id="tag" d="M-19 38H19L50 71V159Q50 167 42 167H-42Q-50 167-50 159V71Z"/>
+    <g id="check">
+      <circle r="14" fill="#5EE1B2" stroke-width="3"/>
+      <path d="M-6 0L-1 5L7-5" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <!-- Catalog illustrations shared with the Typesense module. -->
+    <g id="trainer" stroke-width="3">
+      <path d="M-58 17Q-60 13-57-8L-54-20Q-52-26-47-23Q-33-10-19-19L-5-33Q-1-36 3-31L15-16L39-2Q60 1 61 14V19Z" fill="#5D63FF"/>
+      <path d="M-56 5L-40 4Q-32 4-24 13H-56Z" fill="#FFFEFC"/>
+      <path d="M-53-11L-42-9Q-25-3-14-12L0-27L15-11L6-2Q-10 15-23 5L-31 0L-55-1Z" fill="#F2D746"/>
+      <path d="M15-13L39-2Q59 1 61 14H-2Q13 7 15-13Z" fill="#FFFEFC"/>
+      <path d="M-58 13H31Q51 13 61 9L62 17Q62 24 48 27Q38 29 24 29H-57Z" fill="#FFFEFC"/>
+      <path d="M-5-16L4-25M2-8L11-17M12-3L20-10" stroke="#FFFEFC" stroke-linecap="round" stroke-width="4"/>
+      <path d="M-42 29V23M-32 29V23M-22 29V23M-12 29V23M27 29V23M37 29V23M47 28V22" stroke-width="2.5"/>
+    </g>
+    <g id="daypack" stroke-width="2.8">
+      <path d="M-14-35V-44Q-14-53-5-53H5Q14-53 14-44V-35" stroke-width="8"/>
+      <path d="M-14-35V-44Q-14-53-5-53H5Q14-53 14-44V-35" stroke="#FFFEFC" stroke-width="3"/>
+      <path d="M-38-11Q-51-7-51 9V37Q-51 46-40 46H40Q51 46 51 37V9Q51-7 38-11" fill="#100F0F"/>
+      <path d="M-40 40V-11Q-40-43-4-43H7Q41-43 41-11V41Q41 52 30 52H-28Q-40 52-40 40Z" fill="#FA897A"/>
+      <path d="M-32-3V-11Q-32-35-6-35H7Q32-35 32-11V-3"/>
+      <path d="M-46 5H-36V39H-46Q-53 39-53 32V12Q-53 5-46 5ZM36 5H46Q53 5 53 12V32Q53 39 46 39H36Z" fill="#5D63FF"/>
+      <path d="M-53 14H-36M36 14H53"/>
+      <path d="M-3-25L9-14L-3-3L-15-14Z" fill="#FFFEFC"/>
+      <path d="M-6-17V-11M0-17V-11M32-7V1" stroke-width="2.2"/>
+      <rect x="-29" y="6" width="58" height="36" rx="8" fill="#F2D746"/>
+      <path d="M-29 17H29M-29 35Q-29 42-22 42H22Q29 42 29 35" stroke-width="3"/>
+      <rect x="11" y="17" width="6" height="11" rx="1" fill="#FFFEFC" stroke-width="2"/>
+      <path d="M-21 33H-7M-4 33H2" stroke-width="2.5"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="420" fill="#5D63FF" stroke="none"/>
+
+  <!-- run_as_root wordmark and Oxanium Regular lettering, outlined for font-independent rendering. -->
+  <g transform="translate(66 39) scale(1.16)" stroke="none">
+    <path
+        d="M17.8991 33.6984C26.6799 33.6984 33.7982 26.5801 33.7982 17.7992C33.7982 9.01842 26.6799 1.90015 17.8991 1.90015C9.11827 1.90015 2 9.01842 2 17.7992C2 26.5801 9.11827 33.6984 17.8991 33.6984Z"
+        stroke="#FFFEFC" stroke-width="2.40733" stroke-miterlimit="10"/>
+    <path d="M17.898 42.1V20.6168L10.6309 13.3611" stroke="#FFFEFC" stroke-width="2.40733" stroke-miterlimit="10"/>
+    <path d="M17.8984 21.2256L23.5791 9.52515" stroke="#FFFEFC" stroke-width="2.40733" stroke-miterlimit="10"/>
+    <path d="M17.8992 26.6433L23.571 21.8041" stroke="#FFFEFC" stroke-width="2.40733" stroke-miterlimit="10"/>
+    <path
+        d="M58.3634 18.1219V12.9049H61.4936V5.39254H47.9295V20H50.0163V12.9049H56.2766V20H61.7022V18.1219H58.3634ZM50.0163 7.27064H59.4068V11.0268H50.0163V7.27064ZM77.3588 5.39254H75.272V17.9132H66.2989V5.39254H64.2121V20H77.3588V5.39254ZM91.7478 5.39254V18.1219H90.9131L84.4649 5.39254H80.2705V20H82.3573V7.27064H83.192L89.6402 20H93.8346V5.39254H91.7478ZM114.238 20H116.534L110.127 5.39254H106.643L100.299 20H102.49L104.493 15.4091H112.214L114.238 20ZM105.307 13.531L108.02 7.27064H108.646L111.4 13.531H105.307ZM129.897 7.27064V5.39254H118.628V13.218H128.019V18.1219H118.419V20H130.105V11.3399H120.715V7.27064H129.897ZM58.3634 39.1219V33.9049H61.4936V26.3925H47.9295V41H50.0163V33.9049H56.2766V41H61.7022V39.1219H58.3634ZM50.0163 28.2706H59.4068V32.0268H50.0163V28.2706ZM71.0985 41.2087C75.4598 41.2087 78.6109 37.849 78.6109 33.6963C78.6109 29.5436 75.4598 26.1839 71.0985 26.1839C66.7371 26.1839 63.5861 29.5436 63.5861 33.6963C63.5861 37.849 66.7371 41.2087 71.0985 41.2087ZM71.0985 39.2262C67.9474 39.2262 65.7772 36.8473 65.7772 33.6963C65.7772 30.5452 67.9474 28.1663 71.0985 28.1663C74.2495 28.1663 76.4198 30.5452 76.4198 33.6963C76.4198 36.8473 74.2495 39.2262 71.0985 39.2262ZM87.7886 41.2087C92.15 41.2087 95.301 37.849 95.301 33.6963C95.301 29.5436 92.15 26.1839 87.7886 26.1839C83.4273 26.1839 80.2762 29.5436 80.2762 33.6963C80.2762 37.849 83.4273 41.2087 87.7886 41.2087ZM87.7886 39.2262C84.6376 39.2262 82.4673 36.8473 82.4673 33.6963C82.4673 30.5452 84.6376 28.1663 87.7886 28.1663C90.9397 28.1663 93.1099 30.5452 93.1099 33.6963C93.1099 36.8473 90.9397 39.2262 87.7886 39.2262ZM108.86 26.3925H95.5048V28.2706H101.139V41H103.226V28.2706H108.86V26.3925Z"
+        fill="#FFFEFC"/>
+  </g>
+  <g fill="#FFFEFC" stroke="none">
+    <!-- Google -->
+    <g transform="translate(60 168) scale(.086)">
+      <path d="M80-153L80-153L80-537Q80-690 233-690L233-690L535-690L580-655L580-614L232-614Q164-614 164-546L164-546L164-144Q164-76 232-76L232-76L516-76L516-324L346-324L346-400L600-400L600 0L233 0Q80 0 80-153Z"/>
+      <path d="M742-150L742-150L742-370Q742-520 892-520L892-520L1032-520Q1182-520 1182-370L1182-370L1182-150Q1182 0 1032 0L1032 0L892 0Q742 0 742-150ZM822-380L822-140Q822-70 892-70L892-70L1032-70Q1102-70 1102-140L1102-140L1102-380Q1102-450 1032-450L1032-450L892-450Q822-450 822-380L822-380Z"/>
+      <path d="M1326-150L1326-150L1326-370Q1326-520 1476-520L1476-520L1616-520Q1766-520 1766-370L1766-370L1766-150Q1766 0 1616 0L1616 0L1476 0Q1326 0 1326-150ZM1406-380L1406-140Q1406-70 1476-70L1476-70L1616-70Q1686-70 1686-140L1686-140L1686-380Q1686-450 1616-450L1616-450L1476-450Q1406-450 1406-380L1406-380Z"/>
+      <path d="M1910-150L1910-150L1910-370Q1910-520 2060-520L2060-520L2340-520L2340 50Q2340 200 2190 200L2190 200L1990 200L1950 170L1950 130L2190 130Q2260 130 2260 60L2260 60L2260 0L2060 0Q1910 0 1910-150ZM1990-380L1990-140Q1990-70 2060-70L2060-70L2260-70L2260-450L2060-450Q1990-450 1990-380L1990-380Z"/>
+      <path d="M2496-142L2496-142L2496-740L2576-740L2576-134Q2576-65 2646-61L2646-61L2646 8Q2496 8 2496-142Z"/>
+      <path d="M2752-150L2752-150L2752-370Q2752-520 2902-520L2902-520L3032-520Q3182-520 3182-370L3182-370L3182-229L2832-229L2832-140Q2832-70 2902-70L2902-70L3162-70L3162-30L3122 0L2902 0Q2752 0 2752-150ZM2832-380L2832-294L3102-294L3102-380Q3102-450 3032-450L3032-450L2902-450Q2832-450 2832-380L2832-380Z"/>
+    </g>
+    <!-- Shopping Feed -->
+    <g transform="translate(61 262) scale(.086)">
+      <path d="M105 0L60-35L60-76L368-76Q436-76 436-144L436-144L436-225Q436-282 385-292L385-292L170-336Q60-358 60-483L60-483L60-537Q60-690 213-690L213-690L455-690L500-655L500-614L212-614Q144-614 144-546L144-546L144-478Q144-421 195-411L195-411L410-368Q520-346 520-220L520-220L520-153Q520 0 367 0L367 0L105 0Z"/>
+      <path d="M740 0L660 0L660-740L740-740L740-520L940-520Q1090-520 1090-370L1090-370L1090 0L1010 0L1010-380Q1010-450 940-450L940-450L740-450L740 0Z"/>
+      <path d="M1238-150L1238-150L1238-370Q1238-520 1388-520L1388-520L1528-520Q1678-520 1678-370L1678-370L1678-150Q1678 0 1528 0L1528 0L1388 0Q1238 0 1238-150ZM1318-380L1318-140Q1318-70 1388-70L1388-70L1528-70Q1598-70 1598-140L1598-140L1598-380Q1598-450 1528-450L1528-450L1388-450Q1318-450 1318-380L1318-380Z"/>
+      <path d="M1910 200L1830 200L1830-520L2110-520Q2260-520 2260-370L2260-370L2260-150Q2260 0 2110 0L2110 0L1910 0L1910 200ZM1910-450L1910-70L2110-70Q2180-70 2180-140L2180-140L2180-380Q2180-450 2110-450L2110-450L1910-450Z"/>
+      <path d="M2492 200L2412 200L2412-520L2692-520Q2842-520 2842-370L2842-370L2842-150Q2842 0 2692 0L2692 0L2492 0L2492 200ZM2492-450L2492-70L2692-70Q2762-70 2762-140L2762-140L2762-380Q2762-450 2692-450L2692-450L2492-450Z"/>
+      <path d="M3078-617L2990-617L2990-711L3078-711L3078-617ZM3074 0L2994 0L2994-520L3074-520L3074 0Z"/>
+      <path d="M3314 0L3234 0L3234-520L3514-520Q3664-520 3664-370L3664-370L3664 0L3584 0L3584-380Q3584-450 3514-450L3514-450L3314-450L3314 0Z"/>
+      <path d="M3812-150L3812-150L3812-370Q3812-520 3962-520L3962-520L4242-520L4242 50Q4242 200 4092 200L4092 200L3892 200L3852 170L3852 130L4092 130Q4162 130 4162 60L4162 60L4162 0L3962 0Q3812 0 3812-150ZM3892-380L3892-140Q3892-70 3962-70L3962-70L4162-70L4162-450L3962-450Q3892-450 3892-380L3892-380Z"/>
+      <path d="M4736 0L4652 0L4652-690L5102-690L5102-614L4736-614L4736-370L5072-370L5072-294L4736-294L4736 0Z"/>
+      <path d="M5204-150L5204-150L5204-370Q5204-520 5354-520L5354-520L5484-520Q5634-520 5634-370L5634-370L5634-229L5284-229L5284-140Q5284-70 5354-70L5354-70L5614-70L5614-30L5574 0L5354 0Q5204 0 5204-150ZM5284-380L5284-294L5554-294L5554-380Q5554-450 5484-450L5484-450L5354-450Q5284-450 5284-380L5284-380Z"/>
+      <path d="M5778-150L5778-150L5778-370Q5778-520 5928-520L5928-520L6058-520Q6208-520 6208-370L6208-370L6208-229L5858-229L5858-140Q5858-70 5928-70L5928-70L6188-70L6188-30L6148 0L5928 0Q5778 0 5778-150ZM5858-380L5858-294L6128-294L6128-380Q6128-450 6058-450L6058-450L5928-450Q5858-450 5858-380L5858-380Z"/>
+      <path d="M6352-150L6352-150L6352-370Q6352-520 6502-520L6502-520L6702-520L6702-740L6782-740L6782 0L6502 0Q6352 0 6352-150ZM6432-380L6432-140Q6432-70 6502-70L6502-70L6702-70L6702-450L6502-450Q6432-450 6432-380L6432-380Z"/>
+    </g>
+  </g>
+
+  <use href="#spark" transform="translate(511 88) scale(1.05)"/>
+  <use href="#spark" transform="translate(540 110) scale(.46)"/>
+  <use href="#spark" transform="translate(678 185) scale(.63)"/>
+  <use href="#spark" transform="translate(770 56) scale(.7)"/>
+  <use href="#spark" transform="translate(1213 86) scale(.94)"/>
+  <use href="#spark" transform="translate(1183 63) scale(.43)"/>
+  <use href="#spark" transform="translate(1030 390) scale(.53)"/>
+
+  <!-- XML export -->
+  <use href="#wire" stroke-width="9"/>
+  <use href="#wire" class="signal" stroke="#F2D746" stroke-width="4" stroke-dasharray="27 373"
+       stroke-dashoffset="-118" stroke-linecap="round"/>
+  <g transform="translate(66 306)">
+    <rect x="7" y="7" width="380" height="66" rx="12" fill="#100F0F"/>
+    <rect width="380" height="66" rx="12" fill="#FFFEFC"/>
+    <path d="M308 0H368A12 12 0 0 1 380 12V54A12 12 0 0 1 368 66H308Z" fill="#5EE1B2"/>
+    <g stroke-linecap="round">
+      <path d="M21 13H43L56 26V53H21Z" stroke-width="3.5"/>
+      <path d="M43 13V26H56" fill="#F2D746" stroke-width="3.5"/>
+      <path d="M34 31L28 37L34 43M43 31L49 37L43 43" stroke="#5D63FF" stroke-width="3.5"/>
+      <path d="M328 33H360M347 20L360 33L347 46" stroke-width="5"/>
+    </g>
+    <text x="88" y="45" font-family="'Liberation Mono', 'Courier New', monospace" font-size="35" font-weight="bold"
+          textLength="187" lengthAdjust="spacingAndGlyphs" stroke="none" fill="#100F0F">feed.xml</text>
+  </g>
+
+  <!-- Shopping bag with a folded gusset and two rope handles -->
+  <g stroke="#FFFEFC" stroke-width="2" opacity=".43">
+    <path d="M689 367L735 395L993 365M1060 381L1236 348M1098 393L1170 379"/>
+    <path d="M1218 314L1241 307M1209 328L1256 315"/>
+  </g>
+  <g transform="translate(931 146) skewY(-8)">
+    <path d="M-43-24L207-24L257 8L277 239H-15L-57 207Z" fill="#100F0F"/>
+    <use href="#handle" transform="translate(41 -3)" stroke-width="16"/>
+    <use href="#handle" transform="translate(41 -3)" stroke="#FA897A" stroke-width="8"/>
+    <path d="M-46-27H202L248 0H0Z" fill="#D7B83A"/>
+    <path d="M0 0L-11 24L-46-27L-65 197L-21 232Z" fill="#FA897A"/>
+    <path d="M0 0H248L267 232H-21Z" fill="#F2D746"/>
+    <path d="M248 0L267 232H244Z" fill="#100F0F" opacity=".1" stroke="none"/>
+    <path d="M238 14L239 36M240 44L241 55" stroke="#FFFEFC" stroke-linecap="round"/>
+    <circle cx="78" cy="21" r="10" fill="#100F0F"/>
+    <circle cx="194" cy="21" r="10" fill="#100F0F"/>
+    <use href="#handle" transform="translate(78 21)" stroke-width="17" stroke-linecap="round"/>
+    <use href="#handle" transform="translate(78 21)" stroke="#FFFEFC" stroke-width="9" stroke-linecap="round"/>
+    <path d="M89 217H230M89 207H112M118 207H129" stroke-width="3"/>
+  </g>
+
+  <!-- Swing from the right eyelet. -->
+  <g transform="translate(1125 140) rotate(-22)">
+    <g class="tag">
+      <use href="#tag" transform="translate(5 8)" fill="#100F0F"/>
+      <use href="#tag" fill="#FA897A"/>
+      <circle cy="55" r="8" fill="#FFFEFC"/>
+      <path d="M0 0Q-15 25 0 55Q13 24 0 0Z" stroke-width="3.5"/>
+      <path d="M-38 78V109M-38 116V122" stroke="#FFFEFC" stroke-linecap="round"/>
+      <circle cx="-11" cy="92" r="8" fill="#FFFEFC"/>
+      <circle cx="12" cy="118" r="8" fill="#FFFEFC"/>
+      <path d="M-17 124L18 86" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-29 141V155M-23 141V155M-10 141V155M1 141V155M7 141V155M20 141V155M29 141V155" stroke-width="3"/>
+      <path d="M-16 141V155M-4 141V155M14 141V155" stroke-width="5"/>
+    </g>
+  </g>
+  <g class="glint" stroke="#FFFEFC" stroke-linecap="round">
+    <path d="M1202 169L1221 144M1216 187L1251 170M1225 207L1244 206"/>
+  </g>
+
+  <!-- Two items in the product feed -->
+  <g transform="translate(710 124) skewY(-8)">
+    <path d="M8 8H231L274 51V259H8Z" fill="#100F0F"/>
+    <path d="M0 0H222L265 43V250H0Z" fill="#FFFEFC"/>
+    <path d="M222 0V43H265Z" fill="#5EE1B2"/>
+    <path d="M222 45H263V83Z" fill="#100F0F" opacity=".1" stroke="none"/>
+    <path d="M32 17L18 28L32 39M49 14L40 42M57 17L71 28L57 39" stroke="#5D63FF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M89 23H192M89 35H133M141 35H158" stroke-width="5"/>
+    <path d="M0 55H265M14 152H251" stroke-width="3"/>
+    <rect x="15" y="68" width="100" height="71" rx="4" fill="#FA897A" stroke-width="3"/>
+    <use href="#trainer" transform="translate(64 105) scale(.72)"/>
+    <rect x="15" y="165" width="100" height="71" rx="4" fill="#5EE1B2" stroke-width="3"/>
+    <use href="#daypack" transform="translate(65 201) scale(.58)"/>
+    <g stroke-width="7">
+      <path d="M130 82H220M130 97H185M192 97H203M130 179H239M130 194H193"/>
+      <path d="M130 123H173M181 123H195M130 220H191" stroke="#5D63FF"/>
+    </g>
+    <use href="#check" x="235" y="120"/>
+    <use href="#check" x="235" y="217"/>
+  </g>
+</svg>

@@ -1,16 +1,40 @@
-![build](https://github.com/run-as-root/Magento-2-Google-Shopping-Feed/actions/workflows/test_extension.yml/badge.svg)
+# Google Shopping Feed
 
-## General
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="docs/images/google-shopping-feed-hero.svg">
+    <img src="docs/images/google-shopping-feed-hero.png" alt="An XML feed lists a trainer and a daypack beside a shopping bag with a price tag" width="1280">
+  </picture>
+</p>
 
-Generate feed with product data.
+[![Test Extension](https://github.com/run-as-root/Magento-2-Google-Shopping-Feed/actions/workflows/test_extension.yml/badge.svg)](https://github.com/run-as-root/Magento-2-Google-Shopping-Feed/actions/workflows/test_extension.yml)
+[![Packagist](https://img.shields.io/packagist/v/run_as_root/ext-magento2-google-shopping-feed?label=Packagist)](https://packagist.org/packages/run_as_root/ext-magento2-google-shopping-feed)
 
-## Installations
-```
+Export products from Magento 2 or Mage-OS to Google Shopping. Each enabled store view gets its own XML feed. Choose the categories to include and list configurable products as individual variants or a single parent product.
+
+## Installation
+
+```sh
 composer require run_as_root/ext-magento2-google-shopping-feed
 bin/magento setup:upgrade
 ```
 
-### Inventory System Compatibility
+## Generate your first feed
+
+1. Open **Stores → Configuration → run_as_root → Product Feed Exporter**.
+2. Enable the exporter and select at least one category in **Category Whitelist**. An empty selection produces an empty feed.
+3. Save the configuration, refresh the configuration cache and run the export from the Magento root.
+
+```sh
+bin/magento cache:clean config
+bin/magento run_as_root:product-feed:execute
+```
+
+Look in `pub/media/run_as_root/feed/` for `{website_code}_store_{store_code}_feed.xml`. For the default website and store view, open `/media/run_as_root/feed/base_store_default_feed.xml` on your storefront and check the product links and prices before submitting the URL to Google Merchant Center.
+
+Magento cron refreshes the feeds every two hours by default. Change **Cron Schedule** at the **Default Config** scope.
+
+## Inventory System Compatibility
 
 This module automatically detects and supports both inventory systems:
 
@@ -26,11 +50,6 @@ composer require magento/module-inventory-sales magento/module-inventory-sales-a
 The module will automatically detect MSI availability and use the appropriate inventory system without any configuration changes.
 
 ## Features
-
-### Feed generation
-
-Generate product feed every 2 hours with minimal required attributes, for each storeview.  
-Places file into `pub/media/run_as_root/feed/%s_store_%s_feed.xml`.
 
 ### Prices
 
@@ -52,50 +71,32 @@ Configure how configurable products are exported to the feed:
 
 | group | command | description |
 |:------|:--------|:------------|
-|    run_as_root   |     run_as_root:product-feed:execute    |      Runs feed generation for all store views.       |
+| run_as_root | `run_as_root:product-feed:execute` | Generates feeds for all enabled store views. |
 
 ### Crons
 
 | group | cronjob | description |
 |:------|:--------|:------------|
-|    default   |   run_as_root_product_feed_exporter_cron      |   Runs feed generation based on `run_as_root_product_feed/general/cron_schedule` config - default each 15 minutes         |
-
-### Entities
-
-#### Attribute config
-DTO: `\RunAsRoot\GoogleShoppingFeed\Data\AttributeConfigData`
-
-Incapsulates the next information:
-* attribute name/code
-* handler class
-
-List of attributes configurations can be found here: `\RunAsRoot\GoogleShoppingFeed\Enum\AttributesToImportEnumInterface::ATTRIBUTES`
+| default | `run_as_root_product_feed_exporter_cron` | Uses `run_as_root_product_feed/general/cron_schedule` (every two hours by default). |
 
 ### Data providers
 
 #### `\RunAsRoot\GoogleShoppingFeed\DataProvider\AttributesConfigListProvider`
-Provides the list of DTOs ( `AttributeConfigData` ).  
-Used for CSV row data mapping from product - provides information regarding attributes that should be taken from the product and in wich way (handler).  
-See configuration list here: `\RunAsRoot\GoogleShoppingFeed\Enum\AttributesToImportEnumInterface::ATTRIBUTES`
+Builds the list of `AttributeConfigData` objects from `AttributesToImportEnumInterface::ATTRIBUTES`. Each object pairs a product attribute with the handler that supplies its feed value.
 
 #### `\RunAsRoot\GoogleShoppingFeed\DataProvider\AttributeHandlerProvider`
-Provides attribute data provider (handler) of type `\RunAsRoot\GoogleShoppingFeed\DataProvider\AttributeHandlers\AttributeHandlerInterface`, by `AttributeConfigData` DTO.
+Resolves the handler for an `AttributeConfigData` object.
 
 #### `\RunAsRoot\GoogleShoppingFeed\DataProvider\AttributeHandlers\AttributeHandlerInterface`
-Generic interface for attribute data providers.  
-Each attribute has its own data provider, that incapsulates current interface.  
-Data provider for specific attribute is configured here `\RunAsRoot\GoogleShoppingFeed\Enum\AttributesToImportEnumInterface::ATTRIBUTES`.
+Each handler implements `get(Product $product)` to return the value for one feed attribute.
 
 ### Services
 
 #### `\RunAsRoot\GoogleShoppingFeed\Service\GenerateFeedService`
-Perform feed generation for all storeviews with enabled feed generation.  
-`\RunAsRoot\GoogleShoppingFeed\Service\GenerateFeedService` is injected.
+Runs the exporter for each store view under that view's environment.
 
-#### `\RunAsRoot\GoogleShoppingFeed\Service\GenerateFeedService`
-Generate feed for specific store, based on feed enable*disable configuration.  
-Incapsulates attributes config provider `\RunAsRoot\GoogleShoppingFeed\DataProvider\AttributesConfigListProvider` and csv row mapper `\RunAsRoot\GoogleShoppingFeed\Mapper\ProductToFeedAttributesRowMapper`.  
-Performs iteration on all products provided by this collection provider `\RunAsRoot\GoogleShoppingFeed\CollectionProvider\SimpleProductsCollectionProvider` and adds rows into the CSV file.
+#### `\RunAsRoot\GoogleShoppingFeed\Service\GenerateFeedForStore`
+Skips disabled store views. For each enabled view, `ProductsCollectionProvider` loads products in batches and `ProductToFeedAttributesRowMapper` collects their feed values. `ArrayToXmlConverter` turns the rows into a single XML document.
 
 ## Configuration
 
@@ -105,11 +106,11 @@ Performs iteration on all products provided by this collection provider `\RunAsR
 | run_as_root | general | Product Feed Exporter | Cron Schedule         |
 | run_as_root | general | Product Feed Exporter | Category Whitelist    |
 | run_as_root | general | Product Feed Exporter | Category Blacklist    |
-| run_as_root | general | Product Feed Exporter | Configurables Export  |
+| run_as_root | general | Product Feed Exporter | Configurable Products Export |
 
 ### Configurables Export Options
 
-The "Configurables Export" setting controls how configurable products are handled in the feed:
+Use **Configurable Products Export** to choose how the feed represents variants.
 
 - **Child Products (Variants)** (default): Exports every enabled child product of a configurable product as a variant, regardless of the child's visibility. The link points to the parent product and `item_group_id` is the parent SKU
 - **Only Parent Products**: Exports the configurable product itself, never its children, with aggregated data:
@@ -153,5 +154,15 @@ Known limitations:
 The `shipping` attribute only reads the `shipping_tablerate` table. To feed shipping costs from another source (Colissimo, GLS, ...), add a DI `<preference>` for `\RunAsRoot\GoogleShoppingFeed\DataProvider\AttributeHandlers\ShippingProvider` pointing to your own class implementing `AttributeHandlerInterface`. Its `get(Product $product)` must return a list of `['country' => 'DE', 'price' => '12.00 EUR']` entries, optionally with a `'region' => 'BY'` key (ISO 3166-2 subdivision code without the country prefix), which is exported as `<g:region>`.
 
 ## Google Shopping Feeds Grid
-Generated feeds could be reviewed inside Admin Backoffice
-* Navigate to Marketing -> run_as_root -> Google Shopping Feed
+
+Open **Marketing → run_as_root → Google Shopping Feed**. If the grid shows [blank rows](https://github.com/run-as-root/Magento-2-Google-Shopping-Feed/issues/46), check the XML files in `pub/media/run_as_root/feed/`.
+
+## Testing
+
+The [Test Extension workflow](.github/workflows/test_extension.yml) runs the unit suite in `src/Test/Unit`. Graycore’s Check Extension workflow compiles the module and runs [the feed integration test](Test/Integration/GenerateFeedTest.php) against the supported Magento versions.
+
+To run the export test locally, install the module in a Magento checkout configured for integration tests with a dedicated test database. From `dev/tests/integration`, run
+
+```sh
+../../../vendor/bin/phpunit -c phpunit.xml.dist ../../../vendor/run_as_root/ext-magento2-google-shopping-feed/Test/Integration
+```
