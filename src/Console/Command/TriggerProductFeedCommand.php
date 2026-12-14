@@ -17,7 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class TriggerProductFeedCommand extends Command
 {
     public const COMMAND_NAME = 'run_as_root:product-feed:execute';
-    public const COMMAND_DESCRIPTION = 'Runs feed generation for all store views.';
+    public const COMMAND_DESCRIPTION = 'Generates a product feed for each enabled store view.';
 
     private GenerateFeedService $generateFeedService;
     private State $state;
@@ -48,9 +48,14 @@ class TriggerProductFeedCommand extends Command
 
         $this->state->setAreaCode(Area::AREA_ADMINHTML);
 
-        $this->generateFeedService->execute();
+        $filesWritten = $this->generateFeedService->execute();
 
-        $io->success('Product feed exported');
+        if ($filesWritten === 0) {
+            $io->note('Skipped export. No store views enabled. 0 files written.');
+            return Cli::RETURN_SUCCESS;
+        }
+
+        $io->success($filesWritten === 1 ? '1 file written.' : "$filesWritten files written.");
         return Cli::RETURN_SUCCESS;
     }
 }
