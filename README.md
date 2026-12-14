@@ -155,11 +155,11 @@ The `shipping` attribute only reads the `shipping_tablerate` table. To feed ship
 
 ## Google Shopping Feeds Grid
 
-Open **Marketing → run_as_root → Google Shopping Feed**. If the grid shows [blank rows](https://github.com/run-as-root/Magento-2-Google-Shopping-Feed/issues/46), check the XML files in `pub/media/run_as_root/feed/`.
+Open **Marketing → run_as_root → Google Shopping Feed** to view the feed grid. You can also find the XML files in `pub/media/run_as_root/feed/`.
 
 ## Testing
 
-The [Test Extension workflow](.github/workflows/test_extension.yml) runs the unit suite in `src/Test/Unit`. Graycore’s Check Extension workflow compiles the module and runs [the feed integration test](Test/Integration/GenerateFeedTest.php) against the supported Magento versions.
+The [Test Extension workflow](.github/workflows/test_extension.yml) runs the unit suite in `src/Test/Unit`. Graycore’s Check Extension workflow compiles the module and runs the [integration tests](Test/Integration) against the supported Magento versions.
 
 To run the export test locally, install the module in a Magento checkout configured for integration tests with a dedicated test database. From `dev/tests/integration`, run
 
