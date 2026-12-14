@@ -48,20 +48,40 @@ final class ProductTypeProviderTest extends TestCase
     public function testProductTypeInCaseOfExistingCategory(): void
     {
         $this->productMock->method('getCategoryIds')->willReturn([10]);
-        $category = $this->createMock(Category::class);
-
         $this->productMock->method('getStoreId')->willReturn(1);
-
-        $this->categoryRepositoryMock->method('get')->with(10)->willReturn($category);
-
-        $category->method('getPathInStore')->willReturn("10,2");
-
-        $parentCategory = $this->createMock(Category::class);
-        $category->method('getParentCategories')->willReturn([10 => $category, 2 => $parentCategory]);
-
-        $category->method('getName')->willReturn('Child Category Name');
-        $parentCategory->method('getName')->willReturn('Parent Category Name');
+        $this->categoryRepositoryMock->method('get')->with(10, 1)
+            ->willReturn($this->categoryWithParent('Parent Category Name', 'Child Category Name'));
 
         $this->assertEquals('Parent Category Name > Child Category Name', $this->sut->get($this->productMock));
+    }
+
+    public function testTranslatedCategoryPathIsCachedPerStore(): void
+    {
+        $this->productMock->method('getCategoryIds')->willReturn([10]);
+        $this->productMock->method('getStoreId')->willReturn(1);
+        $germanProduct = $this->createMock(Product::class);
+        $germanProduct->method('getCategoryIds')->willReturn([10]);
+        $germanProduct->method('getStoreId')->willReturn(2);
+        $this->categoryRepositoryMock->expects($this->exactly(2))->method('get')->willReturnMap([
+            [10, 1, $this->categoryWithParent('Gear', 'Bags')],
+            [10, 2, $this->categoryWithParent('Ausrüstung', 'Taschen')],
+        ]);
+
+        $this->assertSame('Gear > Bags', $this->sut->get($this->productMock));
+        $this->assertSame('Ausrüstung > Taschen', $this->sut->get($germanProduct));
+        $this->assertSame('Gear > Bags', $this->sut->get($this->productMock));
+        $this->assertSame('Ausrüstung > Taschen', $this->sut->get($germanProduct));
+    }
+
+    private function categoryWithParent(string $parentName, string $name): Category
+    {
+        $parent = $this->createMock(Category::class);
+        $parent->method('getName')->willReturn($parentName);
+        $category = $this->createMock(Category::class);
+        $category->method('getName')->willReturn($name);
+        $category->method('getPathInStore')->willReturn('10,2');
+        $category->method('getParentCategories')->willReturn([2 => $parent, 10 => $category]);
+
+        return $category;
     }
 }

@@ -5,36 +5,23 @@ declare(strict_types=1);
 namespace RunAsRoot\GoogleShoppingFeed\DataProvider\AttributeHandlers;
 
 use Magento\Catalog\Api\CategoryRepositoryInterface;
+use Magento\Catalog\Model\Category;
 use Magento\Catalog\Model\Product;
 use Magento\Framework\Exception\NoSuchEntityException;
 
 class ProductTypeProvider implements AttributeHandlerInterface
 {
-    /**
-     * @var CategoryRepositoryInterface
-     */
     private CategoryRepositoryInterface $categoryRepository;
+
+    /** @var array<int, array<int, string>> Paths by store view and category ID. */
     private array $cache = [];
 
-    /**
-     * @param CategoryRepositoryInterface $categoryRepository
-     */
     public function __construct(CategoryRepositoryInterface $categoryRepository)
     {
         $this->categoryRepository = $categoryRepository;
     }
 
     public function get(Product $product)
-    {
-        return $this->getProductType($product);
-    }
-
-    /**
-     * @param Product $product
-     *
-     * @return string
-     */
-    private function getProductType(Product $product): string
     {
         $categoryIds = $product->getCategoryIds();
 
@@ -43,31 +30,39 @@ class ProductTypeProvider implements AttributeHandlerInterface
         }
 
         $categoryId = (int)$categoryIds[0];
+        $storeId = (int)$product->getStoreId();
 
-        if (array_key_exists($categoryId, $this->cache)) {
-            return $this->cache[$categoryId];
+        if (isset($this->cache[$storeId][$categoryId])) {
+            return $this->cache[$storeId][$categoryId];
         }
 
         try {
-            $fullCategoryPath = '';
-            $category = $this->categoryRepository->get($categoryId, $product->getStoreId());
-            $pathInStore = $category->getPathInStore();
-            $pathIds = array_reverse(explode(',', $pathInStore));
+            $category = $this->categoryRepository->get($categoryId, $storeId);
 
-            $categories = $category->getParentCategories();
-
-            foreach ($pathIds as $categoryId) {
-                if (!isset($categories[$categoryId]) || !$categories[$categoryId]->getName()) {
-                    continue;
-                }
-
-                $fullCategoryPath .= $categories[$categoryId]->getName() . ' > ';
+            if (!$category instanceof Category) {
+                return '';
             }
 
-            $this->cache[$categoryId] = rtrim($fullCategoryPath, '> ');
-            return $this->cache[$categoryId];
-        } catch (NoSuchEntityException $noSuchEntityException) {
+            $pathIds = array_reverse(explode(',', $category->getPathInStore()));
+            /** @var Category[] $categories */
+            $categories = $category->getParentCategories();
+        } catch (NoSuchEntityException) {
             return '';
         }
+
+        $names = [];
+
+        foreach ($pathIds as $pathId) {
+            $name = ($categories[$pathId] ?? null)?->getName();
+
+            if ($name === null || $name === '') {
+                continue;
+            }
+
+            $names[] = $name;
+        }
+
+        $this->cache[$storeId][$categoryId] = implode(' > ', $names);
+        return $this->cache[$storeId][$categoryId];
     }
 }
