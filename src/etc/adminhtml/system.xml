@@ -23,19 +23,16 @@
                     <label>Enable</label>
                 </field>
                 <field id="cron_schedule"
-                       translate="label"
+                       translate="label comment"
                        type="select"
                        sortOrder="1"
                        showInDefault="1"
-                       showInStore="1"
-                       showInWebsite="1"
+                       showInStore="0"
+                       showInWebsite="0"
                        canRestore="1">
                     <label>Cron Schedule</label>
-                    <comment>By default cron will run every 2 hours.</comment>
+                    <comment>All enabled store views export together. The default schedule is every two hours.</comment>
                     <source_model>RunAsRoot\GoogleShoppingFeed\SourceModel\FrequencySourceModel</source_model>
-                    <depends>
-                        <field id="run_as_root_product_feed/general/enabled">1</field>
-                    </depends>
                 </field>
                 <field id="category_whitelist"
                        translate="label"
@@ -49,7 +46,7 @@
                         <field id="run_as_root_product_feed/general/enabled">1</field>
                     </depends>
                     <label>Category Whitelist</label>
-                    <comment>Only selected categories will be included in feed generation.</comment>
+                    <comment>Includes subcategories. Select at least one category to export products.</comment>
                     <source_model>RunAsRoot\GoogleShoppingFeed\SourceModel\CategoriesSourceModel</source_model>
                 </field>
                 <field id="category_blacklist"
