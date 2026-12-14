@@ -13,7 +13,7 @@ class ProductTypeProvider implements AttributeHandlerInterface
 {
     private CategoryRepositoryInterface $categoryRepository;
 
-    /** @var array<int, array<int, string>> Paths by store view and category ID. */
+    /** @var array<int, array<int, string[]>> Category names from the store root down, by store view and category ID. */
     private array $cache = [];
 
     public function __construct(CategoryRepositoryInterface $categoryRepository)
@@ -21,48 +21,73 @@ class ProductTypeProvider implements AttributeHandlerInterface
         $this->categoryRepository = $categoryRepository;
     }
 
+    /**
+     * Returns the most specific category path of the product, e.g. "Gear > Bags > Daypacks".
+     *
+     * Store root categories have no path and are skipped. When the product sits in several categories,
+     * the deepest path wins; on a tie, the category listed first.
+     */
     public function get(Product $product)
     {
-        $categoryIds = $product->getCategoryIds();
+        $storeId = (int)$product->getStoreId();
+        $best = [];
 
-        if (empty($categoryIds)) {
-            return '';
+        foreach ((array)$product->getCategoryIds() as $categoryId) {
+            $names = $this->getNames((int)$categoryId, $storeId);
+
+            if (count($names) <= count($best)) {
+                continue;
+            }
+
+            $best = $names;
         }
 
-        $categoryId = (int)$categoryIds[0];
-        $storeId = (int)$product->getStoreId();
+        return implode(' > ', $best);
+    }
 
+    /**
+     * @return string[]
+     */
+    private function getNames(int $categoryId, int $storeId): array
+    {
         if (isset($this->cache[$storeId][$categoryId])) {
             return $this->cache[$storeId][$categoryId];
         }
 
+        $this->cache[$storeId][$categoryId] = $this->loadNames($categoryId, $storeId);
+        return $this->cache[$storeId][$categoryId];
+    }
+
+    /**
+     * @return string[]
+     */
+    private function loadNames(int $categoryId, int $storeId): array
+    {
         try {
             $category = $this->categoryRepository->get($categoryId, $storeId);
-
-            if (!$category instanceof Category) {
-                return '';
-            }
-
-            $pathIds = array_reverse(explode(',', $category->getPathInStore()));
-            /** @var Category[] $categories */
-            $categories = $category->getParentCategories();
         } catch (NoSuchEntityException) {
-            return '';
+            return [];
         }
 
+        if (!$category instanceof Category) {
+            return [];
+        }
+
+        $pathIds = array_reverse(explode(',', (string)$category->getPathInStore()));
+        /** @var Category[] $categories */
+        $categories = $category->getParentCategories();
         $names = [];
 
         foreach ($pathIds as $pathId) {
-            $name = ($categories[$pathId] ?? null)?->getName();
+            $name = (string)($categories[$pathId] ?? null)?->getName();
 
-            if ($name === null || $name === '') {
+            if ($name === '') {
                 continue;
             }
 
             $names[] = $name;
         }
 
-        $this->cache[$storeId][$categoryId] = implode(' > ', $names);
-        return $this->cache[$storeId][$categoryId];
+        return $names;
     }
 }

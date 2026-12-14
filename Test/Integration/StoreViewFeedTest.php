@@ -33,7 +33,8 @@ final class StoreViewFeedTest extends TestCase
         'sku' => 'daypack',
         'url_key' => 'day-pack',
         'description' => 'Trail kit with a literal ]]> sequence.',
-        'category_ids' => ['$bags.id$'],
+        // Also in the store root category, which has no path of its own.
+        'category_ids' => [2, '$bags.id$'],
     ])]
     #[DataFixtureBeforeTransaction(Product::class, [
         'sku' => 'tote',

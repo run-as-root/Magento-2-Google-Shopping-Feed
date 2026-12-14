@@ -73,6 +73,57 @@ final class ProductTypeProviderTest extends TestCase
         $this->assertSame('Ausrüstung > Taschen', $this->sut->get($germanProduct));
     }
 
+    public function testStoreRootCategoryIsSkipped(): void
+    {
+        $this->productMock->method('getCategoryIds')->willReturn([2, 10]);
+        $this->productMock->method('getStoreId')->willReturn(1);
+        $this->categoryRepositoryMock->method('get')->willReturnMap([
+            [2, 1, $this->category('', [])],
+            [10, 1, $this->categoryWithParent('Gear', 'Bags')],
+        ]);
+
+        $this->assertSame('Gear > Bags', $this->sut->get($this->productMock));
+    }
+
+    public function testDeepestCategoryPathWins(): void
+    {
+        $this->productMock->method('getCategoryIds')->willReturn([3, 10, 4]);
+        $this->productMock->method('getStoreId')->willReturn(1);
+        $this->categoryRepositoryMock->method('get')->willReturnMap([
+            [3, 1, $this->category('3', [3 => 'Sale'])],
+            [10, 1, $this->categoryWithParent('Gear', 'Bags')],
+            [4, 1, $this->category('4', [4 => 'New'])],
+        ]);
+
+        $this->assertSame('Gear > Bags', $this->sut->get($this->productMock));
+    }
+
+    public function testFirstCategoryWinsOnEqualDepth(): void
+    {
+        $this->productMock->method('getCategoryIds')->willReturn([4, 3]);
+        $this->productMock->method('getStoreId')->willReturn(1);
+        $this->categoryRepositoryMock->method('get')->willReturnMap([
+            [3, 1, $this->category('3', [3 => 'Sale'])],
+            [4, 1, $this->category('4', [4 => 'New'])],
+        ]);
+
+        $this->assertSame('New', $this->sut->get($this->productMock));
+    }
+
+    private function category(string $pathInStore, array $names): Category
+    {
+        $categories = [];
+        foreach ($names as $id => $name) {
+            $categories[$id] = $this->createMock(Category::class);
+            $categories[$id]->method('getName')->willReturn($name);
+        }
+        $category = $this->createMock(Category::class);
+        $category->method('getPathInStore')->willReturn($pathInStore);
+        $category->method('getParentCategories')->willReturn($categories);
+
+        return $category;
+    }
+
     private function categoryWithParent(string $parentName, string $name): Category
     {
         $parent = $this->createMock(Category::class);

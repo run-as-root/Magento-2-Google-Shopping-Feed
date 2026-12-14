@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `g:product_type` uses the product’s deepest category path. It was empty when the product’s first category was the store root category, for example Default Category.
+
 ## [1.9.0] - 2026-12-14
 
 ### Fixed
