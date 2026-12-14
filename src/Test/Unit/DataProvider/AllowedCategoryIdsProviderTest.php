@@ -85,6 +85,21 @@ final class AllowedCategoryIdsProviderTest extends TestCase
         $this->assertEqualsCanonicalizing($expectedResult, $result);
     }
 
+    public function testBlacklistWinsWhenParentAndChildrenAreWhitelisted(): void
+    {
+        $this->configProvider->method('getCategoryWhitelist')->willReturn(['3', '4', '5']);
+        $this->configProvider->method('getCategoryBlacklist')->willReturn(['5']);
+        $collection = $this->createStub(Collection::class);
+        $collection->method('getItems')->willReturn([
+            $this->getCategoryMock(3, [4, 5]),
+            $this->getCategoryMock(4, []),
+            $this->getCategoryMock(5, []),
+        ]);
+        $this->collectionFactory->method('create')->willReturn($collection);
+
+        self::assertEquals([3, 4], $this->sut->get(1));
+    }
+
     public function testGetIdsFromRegistry(): void
     {
         $expectedResult = [ 1, 11, 12, 111, 2, 3, 31, 312, 3123, 3124 ];

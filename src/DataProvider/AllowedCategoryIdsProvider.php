@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace RunAsRoot\GoogleShoppingFeed\DataProvider;
 
+use Magento\Catalog\Model\Category;
 use Magento\Catalog\Model\ResourceModel\Category\CollectionFactory;
 use RunAsRoot\GoogleShoppingFeed\ConfigProvider\FeedConfigProvider;
 use RunAsRoot\GoogleShoppingFeed\Registry\FeedRegistry;
@@ -53,6 +54,7 @@ class AllowedCategoryIdsProvider
         $collection = $this->collectionFactory->create();
         $collection->addFieldToFilter('entity_id', [ 'in' => $categoriesWhiteListIds ]);
 
+        /** @var Category $category */
         foreach ($collection->getItems() as $category) {
             $categoryIds[] = $category->getId();
             $childCategories = $category->getChildren(true);
@@ -61,32 +63,10 @@ class AllowedCategoryIdsProvider
                 continue;
             }
 
-            $childCategoryIds = explode(',', $childCategories);
-            $categoryIds = $this->mergeCategoryIds($categoryIds, $childCategoryIds);
+            array_push($categoryIds, ...explode(',', $childCategories));
         }
 
-        return $this->unsetBlacklistedCategories($categoryIds, $storeId);
-    }
-
-    private function unsetBlacklistedCategories(array $categoryIds, int $storeId): array
-    {
-        $categoriesBlackListIds = $this->configProvider->getCategoryBlacklist($storeId);
-
-        foreach ($categoriesBlackListIds as $categoryId) {
-            $key = array_search($categoryId, $categoryIds);
-
-            if ($key === false) {
-                continue;
-            }
-
-            unset($categoryIds[$key]);
-        }
-
-        return $categoryIds;
-    }
-
-    private function mergeCategoryIds(array $categoryIds, array $childCategoryIds): array
-    {
-        return array_merge($categoryIds, $childCategoryIds);
+        $blacklist = $this->configProvider->getCategoryBlacklist($storeId);
+        return array_values(array_diff(array_unique($categoryIds), $blacklist));
     }
 }
