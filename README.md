@@ -25,12 +25,40 @@ bin/magento setup:upgrade
 2. Enable the exporter and select at least one category in **Category Whitelist**. An empty selection produces an empty feed.
 3. Save the configuration, refresh the configuration cache and run the export from the Magento root.
 
+<p><img src="docs/images/admin-configuration.png" alt="Product Feed Exporter settings in the Magento Admin with the exporter enabled, a two-hour cron schedule and Default Category selected in the Category Whitelist" width="900"></p>
+
 ```sh
 bin/magento cache:clean config
 bin/magento run_as_root:product-feed:execute
 ```
 
 Look in `pub/media/run_as_root/feed/` for `{website_code}_store_{store_code}_feed.xml`. For the default website and store view, open `/media/run_as_root/feed/base_store_default_feed.xml` on your storefront and check the product links and prices before submitting the URL to Google Merchant Center.
+
+Each product becomes an `<item>`. This one has a special price and table rate shipping for Germany and Austria:
+
+```xml
+<item>
+    <g:id><![CDATA[RAR-MUG]]></g:id>
+    <g:title><![CDATA[Enamel Camp Mug]]></g:title>
+    <g:description><![CDATA[Enamel steel mug for 350 ml of coffee, light enough for the trail.]]></g:description>
+    <g:link><![CDATA[https://shop.example/default/enamel-camp-mug.html]]></g:link>
+    <g:image_link><![CDATA[https://shop.example/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/m/u/mug_1.jpg]]></g:image_link>
+    <g:availability><![CDATA[in_stock]]></g:availability>
+    <g:product_type><![CDATA[Office & Kitchen]]></g:product_type>
+    <g:price><![CDATA[19.00 EUR]]></g:price>
+    <g:sale_price><![CDATA[15.00 EUR]]></g:sale_price>
+    <g:mpn><![CDATA[RAR-MUG]]></g:mpn>
+    <g:item_group_id><![CDATA[RAR-MUG]]></g:item_group_id>
+    <g:shipping>
+        <g:country><![CDATA[AT]]></g:country>
+        <g:price><![CDATA[7.90 EUR]]></g:price>
+    </g:shipping>
+    <g:shipping>
+        <g:country><![CDATA[DE]]></g:country>
+        <g:price><![CDATA[4.90 EUR]]></g:price>
+    </g:shipping>
+</item>
+```
 
 Magento cron refreshes the feeds every two hours by default. Change **Cron Schedule** at the **Default Config** scope.
 
@@ -159,7 +187,9 @@ The `shipping` attribute only reads the `shipping_tablerate` table. To feed ship
 
 ## Google Shopping Feeds Grid
 
-Open **Marketing → run_as_root → Google Shopping Feed** to view the feed grid. You can also find the XML files in `pub/media/run_as_root/feed/`.
+Open **Marketing → run_as_root → Google Shopping Feed** to view the feed grid. It lists each store view’s feed with its file path, the public URL to submit to Google Merchant Center and the time it was last generated. You can also find the XML files in `pub/media/run_as_root/feed/`.
+
+<p><img src="docs/images/admin-feed-grid.png" alt="Google Shopping Feeds grid in the Magento Admin listing the feeds of the default and German store views with path, link for Google, last generated time and store view" width="900"></p>
 
 ## Testing
 
