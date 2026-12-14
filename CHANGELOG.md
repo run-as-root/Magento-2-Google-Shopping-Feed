@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-14
+
 ### Fixed
 - The Admin grid displays each feed’s filename, path, public URL, generation time and store view (#46).
 - Product links and category paths use the correct store view when exporting several feeds together (#47, #51).
