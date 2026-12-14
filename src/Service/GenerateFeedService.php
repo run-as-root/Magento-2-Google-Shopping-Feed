@@ -32,20 +32,29 @@ class GenerateFeedService
     }
 
     /**
+     * @return int Number of XML files written, including feeds with no products.
      * @throws FileSystemException
      * @throws LocalizedException
      */
-    public function execute(): void
+    public function execute(): int
     {
+        $filesWritten = 0;
+
         foreach ($this->storeManager->getStores() as $store) {
             $this->emulation->startEnvironmentEmulation($store->getId());
 
-            $this->generateFeedForStore->execute($store);
-            $this->registry->cleanForStore((int)$store->getId());
-
-            $this->emulation->stopEnvironmentEmulation();
+            try {
+                if ($this->generateFeedForStore->execute($store)) {
+                    $filesWritten++;
+                }
+            } finally {
+                $this->registry->cleanForStore((int)$store->getId());
+                $this->emulation->stopEnvironmentEmulation();
+            }
 
             gc_collect_cycles();
         }
+
+        return $filesWritten;
     }
 }

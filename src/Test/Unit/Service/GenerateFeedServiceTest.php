@@ -7,6 +7,7 @@ namespace RunAsRoot\GoogleShoppingFeed\Test\Unit\Service;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\App\Emulation;
 use Magento\Store\Model\StoreManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RunAsRoot\GoogleShoppingFeed\Exception\HandlerIsNotSpecifiedException;
@@ -17,169 +18,74 @@ use RunAsRoot\GoogleShoppingFeed\Service\GenerateFeedService;
 
 final class GenerateFeedServiceTest extends TestCase
 {
-    /** @var StoreManagerInterface|MockObject */
-    private $storeManager;
-    /** @var GenerateFeedForStore|MockObject */
-    private $generateFeedForStore;
-    /** @var FeedRegistry|MockObject */
-    private FeedRegistry $registry;
-    /** @var Emulation|MockObject */
-    private Emulation $emulation;
-
-    private GenerateFeedService $sut;
+    private GenerateFeedForStore&MockObject $exporter;
+    private Emulation&MockObject $emulation;
+    private FeedRegistry&MockObject $registry;
+    private GenerateFeedService $service;
 
     protected function setUp(): void
     {
-        $this->storeManager = $this->createMock(StoreManagerInterface::class);
-        $this->generateFeedForStore = $this->createMock(GenerateFeedForStore::class);
-        $this->registry = $this->createMock(FeedRegistry::class);
-        $this->emulation = $this->createMock(Emulation::class);
-
-        $this->sut = new GenerateFeedService(
-            $this->storeManager,
-            $this->generateFeedForStore,
-            $this->registry,
-            $this->emulation
-        );
-    }
-
-    /**
-     * @dataProvider storesDataProvider
-     */
-    public function testSuccessfulFeedGeneration(array $stores, array $storeIds): void
-    {
-        $this->storeManager->expects($this->once())
-            ->method('getStores')
-            ->willReturn($stores);
-
-        $emulationStartInvokedCount = $this->exactly(count($storeIds));
-        $this->emulation->expects($emulationStartInvokedCount)
-            ->method('startEnvironmentEmulation')
-            ->willReturnCallback(function ($storeId) use ($storeIds, $emulationStartInvokedCount) {
-                $this->assertEquals($storeIds[$emulationStartInvokedCount->numberOfInvocations() - 1], $storeId);
-            });
-
-        $feedGenerateInvokedCount = $this->exactly(count($stores));
-        $this->generateFeedForStore->expects($feedGenerateInvokedCount)
-            ->method('execute')
-            ->willReturnCallback(function ($store) use ($stores, $feedGenerateInvokedCount) {
-                $this->assertEquals($stores[$feedGenerateInvokedCount->numberOfInvocations() - 1], $store);
-            });
-
-        $registryCleanInvokedCount = $this->exactly(count($stores));
-        $this->registry->expects($registryCleanInvokedCount)
-            ->method('cleanForStore')
-            ->willReturnCallback(function ($storeId) use ($storeIds, $registryCleanInvokedCount) {
-                $this->assertEquals($storeIds[$registryCleanInvokedCount->numberOfInvocations() - 1], $storeId);
-            });
-
-        $this->emulation->expects($this->exactly(count($storeIds)))
-            ->method('stopEnvironmentEmulation');
-
-        $this->sut->execute();
-    }
-
-    /**
-     * @dataProvider storesDataProvider
-     */
-    public function testHandlerIsNotSpecifiedExceptionIsThrown(array $stores, array $storeIds): void
-    {
-        $this->storeManager->expects($this->once())
-            ->method('getStores')
-            ->willReturn($stores);
-
-        $emulationStartInvokedCount = $this->exactly(2);
-        $this->emulation->expects($emulationStartInvokedCount)
-            ->method('startEnvironmentEmulation')
-            ->willReturnCallback(function ($storeId) use ($storeIds, $emulationStartInvokedCount) {
-                $this->assertEquals($storeIds[$emulationStartInvokedCount->numberOfInvocations() - 1], $storeId);
-            });
-
-        $feedGenerateInvokedCount = $this->exactly(2);
-        $this->generateFeedForStore->expects($feedGenerateInvokedCount)
-            ->method('execute')
-            ->willReturnCallback(function ($store) use ($stores, $feedGenerateInvokedCount) {
-                return match ($feedGenerateInvokedCount->numberOfInvocations()) {
-                    1 => $this->assertEquals($stores[0], $store) ?: null,
-                    2 => $this->assertEquals($stores[1], $store) 
-                         ?: throw new HandlerIsNotSpecifiedException(
-                             __('Handler should be specified for each attribute.')
-                         ),
-                };
-            });
-
-        $this->emulation->expects($this->once())
-            ->method('stopEnvironmentEmulation');
-
-        $this->registry->expects($this->once())
-            ->method('cleanForStore')
-            ->with(reset($storeIds));
-
-        $this->expectException(HandlerIsNotSpecifiedException::class);
-
-        $this->sut->execute();
-    }
-
-    /**
-     * @dataProvider storesDataProvider
-     */
-    public function testWrongInstanceExceptionIsThrown(array $stores, array $storeIds): void
-    {
-        $this->storeManager->expects($this->once())
-            ->method('getStores')
-            ->willReturn($stores);
-
-        $emulationStartInvokedCount = $this->exactly(2);
-        $this->emulation->expects($emulationStartInvokedCount)
-            ->method('startEnvironmentEmulation')
-            ->willReturnCallback(function ($storeId) use ($storeIds, $emulationStartInvokedCount) {
-                $this->assertEquals($storeIds[$emulationStartInvokedCount->numberOfInvocations() - 1], $storeId);
-            });
-
-        $feedGenerateInvokedCount = $this->exactly(2);
-        $this->generateFeedForStore->expects($feedGenerateInvokedCount)
-            ->method('execute')
-            ->willReturnCallback(function ($store) use ($stores, $feedGenerateInvokedCount) {
-                return match ($feedGenerateInvokedCount->numberOfInvocations()) {
-                    1 => $this->assertEquals($stores[0], $store) ?: null,
-                    2 => $this->assertEquals($stores[1], $store) 
-                         ?: throw new WrongInstanceException(
-                             __('Class should implement AttributeHandlerInterface interface.')
-                         ),
-                };
-            });
-
-        $this->registry->expects($this->once())
-            ->method('cleanForStore')
-            ->with(reset($storeIds));
-
-        $this->emulation->expects($this->once())
-            ->method('stopEnvironmentEmulation');
-
-        $this->expectException(WrongInstanceException::class);
-
-        $this->sut->execute();
-    }
-
-    public function storesDataProvider(): array
-    {
-        $getStoreMock = function (int $storeId): MockObject {
-            $store = $this->createMock(StoreInterface::class);
-            $store->method('getId')->willReturn($storeId);
-            return $store;
-        };
-
-        $storeIds = [ 1, 2, 3 ];
         $stores = [];
-        foreach ($storeIds as $id) {
-            $stores[] = $getStoreMock($id);
+        foreach ([1, 2, 3] as $id) {
+            $store = $this->createStub(StoreInterface::class);
+            $store->method('getId')->willReturn($id);
+            $stores[] = $store;
         }
 
-        return [
-            [
-                'stores' => $stores,
-                'storeIds' => $storeIds,
-            ]
-        ];
+        $manager = $this->createStub(StoreManagerInterface::class);
+        $manager->method('getStores')->willReturn($stores);
+        $this->exporter = $this->createMock(GenerateFeedForStore::class);
+        $this->registry = $this->createMock(FeedRegistry::class);
+        $this->emulation = $this->createMock(Emulation::class);
+        $this->service = new GenerateFeedService($manager, $this->exporter, $this->registry, $this->emulation);
+    }
+
+    public function testCountsOnlyFilesWrittenAndCleansUpEveryStore(): void
+    {
+        $emulated = [];
+        $cleaned = [];
+        $this->emulation->method('startEnvironmentEmulation')->willReturnCallback(
+            static function (int $id) use (&$emulated): void {
+                $emulated[] = $id;
+            }
+        );
+        $this->exporter->expects(self::exactly(3))->method('execute')->willReturnCallback(
+            static fn (StoreInterface $store): bool => $store->getId() !== 2
+        );
+        $this->registry->method('cleanForStore')->willReturnCallback(
+            static function (int $id) use (&$cleaned): void {
+                $cleaned[] = $id;
+            }
+        );
+        $this->emulation->expects(self::exactly(3))->method('stopEnvironmentEmulation');
+
+        self::assertSame(2, $this->service->execute());
+        self::assertSame([1, 2, 3], $emulated);
+        self::assertSame($emulated, $cleaned);
+    }
+
+    public function testNoEnabledStoreWritesZeroFiles(): void
+    {
+        $this->exporter->expects(self::exactly(3))->method('execute')->willReturn(false);
+        self::assertSame(0, $this->service->execute());
+    }
+
+    #[DataProvider('exportFailures')]
+    public function testFailureRestoresTheStoreAndPropagatesTheException(string $exceptionClass): void
+    {
+        $failure = new $exceptionClass(__('Cannot map product.'));
+        $this->emulation->expects(self::exactly(2))->method('startEnvironmentEmulation');
+        $this->exporter->expects(self::exactly(2))->method('execute')
+            ->willReturnOnConsecutiveCalls(true, self::throwException($failure));
+        $this->registry->expects(self::exactly(2))->method('cleanForStore');
+        $this->emulation->expects(self::exactly(2))->method('stopEnvironmentEmulation');
+
+        $this->expectExceptionObject($failure);
+        $this->service->execute();
+    }
+
+    public static function exportFailures(): array
+    {
+        return [[HandlerIsNotSpecifiedException::class], [WrongInstanceException::class]];
     }
 }

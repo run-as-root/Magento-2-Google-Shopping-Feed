@@ -22,7 +22,7 @@ final class FileReaderTest extends TestCase
 
     private $dirMock;
 
-    private const DESTINATION = 'run_as_root/feed/';
+    private const DESTINATION = 'run_as_root/feed';
 
     protected function setUp(): void
     {
@@ -31,11 +31,6 @@ final class FileReaderTest extends TestCase
         $this->dateTimeMock = $this->getMockBuilder(DateTime::class)->getMock();
 
         $this->dirMock = $this->createMock(\FilesystemIterator::class);
-
-        $this->dirFactoryMock->method('create')->with([
-            'directory' => DirectoryList::MEDIA . DIRECTORY_SEPARATOR . self::DESTINATION,
-            'flags' => \FilesystemIterator::SKIP_DOTS
-        ])->willReturn($this->dirMock);
 
         $this->sut = new FileReader($this->urlBuilderMock, $this->dirFactoryMock, $this->dateTimeMock);
         $this->sut->setDestination(self::DESTINATION);
@@ -53,7 +48,7 @@ final class FileReaderTest extends TestCase
 
     public function testReadWithoutFiles(): void
     {
-
+        $this->dirFactoryMock->method('create')->willReturn($this->dirMock);
         $this->dirMock->method('valid')->willReturnOnConsecutiveCalls(true, true, false);
 
         $storeMediaUrl = 'https://local.magento2.com/media';
@@ -66,37 +61,32 @@ final class FileReaderTest extends TestCase
         $this->assertEquals([], $this->sut->read());
     }
 
-    public function testRead(): void
+    public function testReadReturnsAllGridFieldsForTheStoreInTheFilename(): void
     {
-        $this->markTestSkipped('must be revisited.');
-
-        $this->dirMock->method('valid')->willReturnOnConsecutiveCalls(true, true, false);
-
-        $storeMediaUrl = 'https://local.magento2.com/media';
+        $directory = DirectoryList::MEDIA . '/' . self::DESTINATION;
+        $this->dirFactoryMock->method('create')->with([
+            'directory' => $directory,
+            'flags' => \FilesystemIterator::SKIP_DOTS,
+        ])->willReturn($this->dirMock);
+        $this->dirMock->method('valid')->willReturn(true, false);
+        $this->dirMock->method('isDir')->willReturn(false);
+        $this->dirMock->method('getPath')->willReturn($directory);
+        $this->dirMock->method('getFilename')->willReturn('base_store_de_feed.xml');
+        $this->dirMock->method('getMTime')->willReturn(1663686469);
         $this->urlBuilderMock->method('getBaseUrl')
             ->with(['_type' => UrlInterface::URL_TYPE_MEDIA])
-            ->willReturn($storeMediaUrl);
-
-        $this->dirMock->method('isDir')->willReturn(false);
-
-        $fileGenerationTime = '2022-09-21 15:10:58';
-        $filename = 'base_store_default_feed_1.xml';
-        $filePath = self::DESTINATION;
-        $fileMTime = 1663686469;
-
-        $this->dirMock->method('getMTime')->willReturn($fileMTime);
-        $this->dateTimeMock->method('setTimestamp')
-            ->with($fileMTime)
-            ->willReturn($fileMTime);
+            ->willReturn('https://shop.test/media/');
+        $this->dateTimeMock->expects(self::once())->method('setTimestamp')->with(1663686469)->willReturnSelf();
         $this->dateTimeMock->method('format')
             ->with('Y-m-d H:i:s')
-            ->willReturn($fileGenerationTime);
-        $this->dirMock->method('getFilename')->willReturn($filename);
-        $this->dirMock->method('getPath')->willReturn($filePath);
+            ->willReturn('2022-09-20 15:07:49');
 
-        $resultItem = current($this->sut->read());
-
-        $this->assertArrayHasKey('link', $resultItem);
-        $this->assertArrayHasKey('fileGenerationTime', $resultItem);
+        self::assertSame([[
+            'path' => 'media/run_as_root/feed/base_store_de_feed.xml',
+            'fileGenerationTime' => '2022-09-20 15:07:49',
+            'link' => 'https://shop.test/media/run_as_root/feed/base_store_de_feed.xml',
+            'fileName' => 'base_store_de_feed.xml',
+            'store' => 'de',
+        ]], $this->sut->read());
     }
 }

@@ -6,6 +6,7 @@ use Magento\Framework\Api\FilterBuilder;
 use Magento\Framework\Api\Search\ReportingInterface;
 use Magento\Framework\Api\Search\SearchCriteriaBuilder;
 use Magento\Framework\App\RequestInterface;
+use RunAsRoot\GoogleShoppingFeed\Api\Data\FeedInterface;
 use RunAsRoot\GoogleShoppingFeed\Api\FeedRepositoryInterface;
 use RunAsRoot\GoogleShoppingFeed\Ui\DataProvider\GoogleFeeds\ListingDataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,16 +51,33 @@ class ListingDataProviderTest extends TestCase
         $this->assertEquals($expected, $this->sut->getData());
     }
 
-    public function testGetDataTest(): void
+    public function testEachSerializedRowContainsAllFiveColumns(): void
     {
-        $feedMock = $this->createMock(\RunAsRoot\GoogleShoppingFeed\Api\Data\FeedInterface::class);
-        $feedMock->method('getLink')->willReturn('https://local.magento2.com/media/run_as_root/feed/base_store_default_feed.xml');
+        $feeds = [];
+        $expected = [];
+        foreach (['default', 'de'] as $store) {
+            $filename = "base_store_{$store}_feed.xml";
+            $path = "media/run_as_root/feed/$filename";
+            $feed = $this->createStub(FeedInterface::class);
+            $feed->method('getFileName')->willReturn($filename);
+            $feed->method('getPath')->willReturn($path);
+            $feed->method('getLink')->willReturn("https://shop.test/$path");
+            $feed->method('getLastGenerated')->willReturn('2026-01-02 03:04:05');
+            $feed->method('getStore')->willReturn($store);
+            $feeds[] = $feed;
+            $expected[] = [
+                'filename' => $filename,
+                'path' => $path,
+                'link' => "https://shop.test/$path",
+                'last_generated' => '2026-01-02 03:04:05',
+                'store' => $store,
+            ];
+        }
 
-        $this->feedRepositoryMock->method('getList')->willReturn([$feedMock]);
-        
-        $result = $this->sut->getData();
-        $this->assertCount(1, $result['items']);
-        $this->assertEquals(1, $result['totalRecords']);
-        $this->assertEquals('https://local.magento2.com/media/run_as_root/feed/base_store_default_feed.xml', $result['items'][0]->getLink());
+        $this->feedRepositoryMock->method('getList')->willReturn($feeds);
+        $json = json_encode($this->sut->getData(), JSON_THROW_ON_ERROR);
+        $result = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(2, $result['totalRecords']);
+        self::assertSame($expected, $result['items']);
     }
 }

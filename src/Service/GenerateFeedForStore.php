@@ -68,15 +68,16 @@ class GenerateFeedForStore
     }
 
     /**
+     * @return bool Whether a file was written for this store view.
      * @throws FileSystemException
      * @throws LocalizedException
      */
-    public function execute(StoreInterface $store): void
+    public function execute(StoreInterface $store): bool
     {
         $storeId = (int)$store->getId();
 
         if (!$this->configProvider->isEnabled($storeId)) {
-            return;
+            return false;
         }
 
         try {
@@ -125,7 +126,7 @@ class GenerateFeedForStore
             $currentPage++;
         } while ($this->canProceed($collection, $currentPage));
 
-        $fileWriter->write($this->arrayToXmlConverter->convert($rows));
+        return $fileWriter->write($this->arrayToXmlConverter->convert($rows));
     }
 
     private function canProceed(ProductCollection $productCollection, int $currentPage): bool

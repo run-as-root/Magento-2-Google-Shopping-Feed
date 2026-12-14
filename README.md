@@ -59,11 +59,15 @@ The module will automatically detect MSI availability and use the appropriate in
 - Configurable products exported as parents use the prices of their cheapest enabled and salable child (on equal final prices, the one with the lower regular price). If no child is salable, all enabled children are considered. Grouped and bundle products are exported as their child products, each with its own prices.
 - `g:sale_price_effective_date` is not exported, so Google applies the sale price immediately. The feed is regenerated on every run, so ended sales disappear with the next run.
 
-### Configurable Product Export Control
+### Feed contents and refreshes
 
-Configure how configurable products are exported to the feed:
-- **Only Parent Products**: Export the configurable product itself with aggregated data from available children (lowest price, stock status based on child availability, parent product images)
-- **Child Products (Variants)**: Export every enabled child product as a variant, regardless of its visibility. The link points to the parent product and `item_group_id` is the parent SKU
+Each enabled store view gets an [RSS 2.0 feed](https://support.google.com/merchants/answer/14987622?hl=en) with its store name and storefront URL. Product links and category paths use that view’s values. Additional images exclude the base image and hidden gallery entries, including images inherited from a configurable parent.
+
+**Category Whitelist** includes the selected categories and their descendants. **Category Blacklist** removes a category even if you selected both it and its parent. A product assigned to another included category can still appear.
+
+One **Cron Schedule** under **Default Config** applies to all enabled store views. You can enable individual views even when the exporter is disabled at the default scope.
+
+The CLI reports the number of files written. If every view is disabled, the command reports a skipped export and exits successfully. An enabled view with no selected categories writes a file with zero products.
 
 ## Technical Specification
 
@@ -119,7 +123,7 @@ Use **Configurable Products Export** to choose how the feed represents variants.
   - Images: Uses the configurable product's base image
   - Skips configurable products with no available children
 
-This setting is configurable per store view to allow different export strategies for different stores.
+You can change this setting per store view. In child mode, each [variant link](https://support.google.com/merchants/answer/6324507?hl=en) opens the parent page with the advertised options selected. Magento swatches use attribute codes in the query string and dropdowns use attribute IDs in the URL fragment. If you use a custom storefront, check that it selects the right options and price when you open a feed link.
 
 A configurable product is an **exportable parent** in a store view when it is enabled, visible individually (Catalog, Search, or Catalog + Search) and assigned to the store view's website.
 

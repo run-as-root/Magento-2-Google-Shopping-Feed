@@ -105,7 +105,8 @@ final class GenerateFeedForStoreTest extends TestCase
             ->with((int)$storeId)
             ->willReturn(false);
 
-        $this->sut->execute($store);
+        $this->xmlFileWriterProviderMock->expects(self::never())->method('get');
+        self::assertFalse($this->sut->execute($store));
     }
 
     public function testNoSuchEntityExceptionThrown(): void
@@ -225,7 +226,7 @@ final class GenerateFeedForStoreTest extends TestCase
             ->with('xml string')
             ->willReturn(true);
 
-        $this->sut->execute($storeMock);
+        self::assertTrue($this->sut->execute($storeMock));
     }
 
     public function testExecuteWithConfigurableProductParentExport(): void
@@ -546,7 +547,7 @@ final class GenerateFeedForStoreTest extends TestCase
             ->with('xml string')
             ->willReturn(true);
 
-        $this->sut->execute($storeMock);
+        self::assertTrue($this->sut->execute($storeMock));
     }
 
     public function testExecuteWithGroupedProductMaintainsExistingBehavior(): void

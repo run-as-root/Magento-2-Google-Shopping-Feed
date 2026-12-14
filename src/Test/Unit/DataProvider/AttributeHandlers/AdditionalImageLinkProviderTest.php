@@ -68,10 +68,14 @@ final class AdditionalImageLinkProviderTest extends TestCase
         $mediaGalleryEntryOne = $this->createMock(ProductAttributeMediaGalleryEntryInterface::class);
         $mediaGalleryEntryTwo = $this->createMock(ProductAttributeMediaGalleryEntryInterface::class);
         $mediaGalleryEntryThree = $this->createMock(ProductAttributeMediaGalleryEntryInterface::class);
+        $hidden = $this->createStub(ProductAttributeMediaGalleryEntryInterface::class);
+        $hidden->method('getFile')->willReturn('hidden.jpg');
+        $hidden->method('isDisabled')->willReturn(true);
         $mediaGalleryEntries = [
             $mediaGalleryEntryOne,
             $mediaGalleryEntryTwo,
-            $mediaGalleryEntryThree
+            $hidden,
+            $mediaGalleryEntryThree,
         ];
 
         $parentProductMock->expects($this->once())
@@ -91,11 +95,11 @@ final class AdditionalImageLinkProviderTest extends TestCase
             ->method('getFile')
             ->willReturn($productImageOne);
 
-        $mediaGalleryEntryTwo->expects($this->exactly(3))
+        $mediaGalleryEntryTwo->expects($this->once())
             ->method('getFile')
             ->willReturn($productImageTwo);
 
-        $mediaGalleryEntryThree->expects($this->exactly(3))
+        $mediaGalleryEntryThree->expects($this->once())
             ->method('getFile')
             ->willReturn($productImageThree);
 
@@ -116,5 +120,21 @@ final class AdditionalImageLinkProviderTest extends TestCase
         $expected = [$productImageLinkTwo, $productImageLinkThree];
 
         $this->assertEquals($expected, $this->sut->get($productMock));
+    }
+
+    public function testSkipsHiddenImagesInProductsOwnGallery(): void
+    {
+        $hidden = $this->createStub(ProductAttributeMediaGalleryEntryInterface::class);
+        $hidden->method('getFile')->willReturn('hidden.jpg');
+        $hidden->method('isDisabled')->willReturn(true);
+        $visible = $this->createStub(ProductAttributeMediaGalleryEntryInterface::class);
+        $visible->method('getFile')->willReturn('detail.jpg');
+        $product = $this->createStub(Product::class);
+        $product->method('getMediaGalleryEntries')->willReturn([$hidden, $visible]);
+        $this->parentProductProviderMock->expects(self::never())->method('get');
+        $this->productImageUrlProviderMock->expects(self::once())->method('get')
+            ->with('detail.jpg')->willReturn('https://shop.test/detail.jpg');
+
+        self::assertSame(['https://shop.test/detail.jpg'], $this->sut->get($product));
     }
 }
