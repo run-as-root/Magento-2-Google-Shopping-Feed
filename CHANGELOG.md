@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The Admin grid displays each feed’s filename, path, public URL, generation time and store view (#46).
+- Product links and category paths use the correct store view when exporting several feeds together (#47, #51).
+- Blacklisted categories stay excluded when both a parent and its child are selected (#48).
+- XML preserves literal CDATA terminators in product data and includes a title, link and description for each store’s RSS channel (#49, #54).
+- Hidden gallery images no longer appear as additional images, including on variants that inherit a parent’s gallery (#50).
+- Variant links select the advertised options on the configurable product page (#52).
+- Cron Schedule is available only in Default Config and applies to all enabled store views (#53).
+- The CLI reports how many files it wrote or that it skipped the export when all store views were disabled (#55).
+
+### Changed
+- `GenerateFeedService::execute()` now returns the file count (`int`). `GenerateFeedForStore::execute()` returns whether it wrote a file (`bool`). Custom overrides must match these return types.
+- `ArrayToXmlConverter` now requires `StoreManagerInterface` as its second constructor argument.
+
 ## [1.8.1] - 2026-11-30
 
 ### Fixed
