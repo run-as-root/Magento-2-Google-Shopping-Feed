@@ -9,6 +9,7 @@ use Magento\Framework\Api\Search\ReportingInterface;
 use Magento\Framework\Api\Search\SearchCriteriaBuilder;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider;
+use RunAsRoot\GoogleShoppingFeed\Api\Data\FeedInterface;
 use RunAsRoot\GoogleShoppingFeed\Api\FeedRepositoryInterface;
 
 class ListingDataProvider extends DataProvider
@@ -51,7 +52,18 @@ class ListingDataProvider extends DataProvider
      */
     public function getData(): array
     {
-        $items = $this->feedRepository->getList();
+        $items = [];
+
+        foreach ($this->feedRepository->getList() as $feed) {
+            $items[] = [
+                FeedInterface::FILENAME => $feed->getFileName(),
+                FeedInterface::PATH => $feed->getPath(),
+                FeedInterface::LINK => $feed->getLink(),
+                FeedInterface::LAST_GENERATED => $feed->getLastGenerated(),
+                FeedInterface::STORE => $feed->getStore(),
+            ];
+        }
+
         return [
             'items' => $items,
             'totalRecords' => count($items),
